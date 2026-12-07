@@ -324,8 +324,9 @@
     font-family:'Baloo 2',sans-serif; font-weight:800; font-size:.9em; line-height:1.25;}
   .frames{display:grid; grid-template-columns:repeat(2, 1fr); gap:14px 16px; margin:16px 0 18px; text-align:left;}
   @media (max-width:520px){ .frames{grid-template-columns:1fr;} }
+  /* Низький екран ноутбука: кадри нижчі, щоб кнопка «Зрозуміло, поїхали!» була видна без прокручування */
+  @media (max-height:760px){ .win.hard-intro{max-height:calc(100vh - 32px); padding-top:20px; padding-bottom:20px;} .frames{margin:12px 0 14px;} .mini{height:120px;} }
   .frame{margin:0; display:flex; flex-direction:column; gap:6px;}
-  .frame-chip{display:flex; justify-content:center;}
   .mini-side{background:var(--side); padding:0 12px; border-radius:var(--radius-m);}
   .mini{position:relative; height:150px; overflow:hidden; isolation:isolate; background:var(--road); border-left:4px solid var(--edge); border-right:4px solid var(--edge); --sz:30px;}
   .mini .wall{z-index:3;}
@@ -500,7 +501,6 @@
   <div class="win prof hard-intro" role="dialog" aria-labelledby="hardTitle">
     <button class="prof-close" id="hardClose" type="button" title="Закрити вікно" aria-label="Закрити вікно">✕</button>
     <h2 id="hardTitle">На «Важко» знадобляться <span class="nb"><kbd>Ctrl</kbd> + <kbd>X</kbd></span> і <span class="nb"><kbd>Ctrl</kbd> + <kbd>V</kbd></span></h2>
-    <p class="sub">Вирізати й вставити — як у будь-якій програмі на комп'ютері.</p>
     <div class="frames" id="hardFrames"></div>
     <button class="btn btn-primary btn-big" id="hardGo" type="button">Зрозуміло, поїхали!</button>
   </div>
@@ -1107,21 +1107,20 @@ function openHardIntro(){
   const t = chosen('track');
   const f = $('hardFrames');
   for(const k of ['side', 'road', 'dash', 'edge']) f.style.setProperty('--' + k, t[k]);
-  const chip = item=>`<div class="frame-chip"><span class="chip clip" title="Буфер обміну">📋 <span class="clip-item">${item ? icon(item) : '<small>порожньо</small>'}</span></span></div>`;
   const hint = html=>`<div class="hint wall-hint"><div class="hint-text">${html}</div></div>`;
   const keys = k=>`<kbd>Ctrl</kbd> + <kbd>${k}</kbd>`;
   const rocks = Array.from({ length:6 }, ()=>icon('rock')).join('');
-  const frame = (clip, inner, cap)=>`<figure class="frame">${chip(clip)}<div class="mini-side"><div class="mini">
+  const frame = (inner, cap)=>`<figure class="frame"><div class="mini-side"><div class="mini">
     <div class="sep" style="left:33.3%"></div><div class="sep" style="left:66.6%"></div>${inner}
     <div class="mini-car">${carSVG()}</div></div></div><figcaption>${cap}</figcaption></figure>`;
   f.innerHTML = [
-    frame('', `<div class="wall log" style="transform:translateY(16px)"></div>${hint('✂️ Виріж завал:<br>' + keys('X'))}`,
+    frame(`<div class="wall log" style="transform:translateY(16px)"></div>${hint('✂️ Виріж завал:<br>' + keys('X'))}`,
       `1. Завал на всю дорогу. Пригальмуй колесом до себе й натисни ${keys('X')}.`),
-    frame('log', `<div class="mini-label">✂️ Вирізано!</div>`,
+    frame(`<div class="mini-label">✂️ Вирізано!</div>`,
       '2. Завал зник і ліг у буфер обміну 📋 над дорогою.'),
-    frame('log', `<div class="wall river" style="transform:translateY(22px)"></div>${hint('🌉 Встав міст:<br>' + keys('V'))}`,
+    frame(`<div class="wall river" style="transform:translateY(22px)"></div>${hint('🌉 Встав міст:<br>' + keys('V'))}`,
       `3. Річка з'являється, лише коли в буфері щось є. Натисни ${keys('V')}.`),
-    frame('log', `<div class="wall river bridged by-log" style="transform:translateY(98px)"></div><div class="wall river bridged by-rocks" style="transform:translateY(28px)"></div>`,
+    frame(`<div class="wall river bridged by-log" style="transform:translateY(98px)"></div><div class="wall river bridged by-rocks" style="transform:translateY(28px)"></div>`,
       '4. Зі стовбура вийде дерев\'яний міст, з каміння — кам\'яний. Не встиг — заїзд закінчиться.'),
   ].join('');
   $('hardOverlay').classList.add('show');
